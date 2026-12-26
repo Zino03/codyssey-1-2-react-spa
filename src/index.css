@@ -44,6 +44,20 @@ h1 {
   margin: 0 0 var(--space);
 }
 
+h2 {
+  font-size: 20px;
+  margin: 0;
+}
+
+p {
+  margin: 0 0 8px;
+}
+
+.lead {
+  color: var(--color-text-muted);
+  margin-bottom: calc(var(--space) * 2);
+}
+
 /* Layout */
 .layout {
   min-height: 100svh;
@@ -108,4 +122,234 @@ h1 {
   font-size: 14px;
   color: var(--color-text-muted);
   border-top: 1px solid var(--color-border);
+}
+
+/* 공통: 제목 + 버튼 한 줄 */
+.section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space);
+  margin-bottom: var(--space);
+}
+
+.section-header h1 {
+  margin: 0;
+}
+
+/* Button */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 16px;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.btn-primary,
+.btn-primary:hover {
+  color: var(--color-on-primary);
+  background: var(--color-primary);
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: var(--color-primary-dark);
+}
+
+.btn-secondary,
+.btn-secondary:hover {
+  color: var(--color-text);
+  background: var(--color-bg);
+  border-color: var(--color-border);
+}
+
+.btn-secondary:hover:not(:disabled) {
+  background: var(--color-surface);
+}
+
+.btn-danger,
+.btn-danger:hover {
+  color: #c62828;
+  background: var(--color-bg);
+  border-color: #f0c4c4;
+}
+
+.btn-danger:hover:not(:disabled) {
+  background: #fdf0f0;
+}
+
+/* Input / Textarea / Select */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: var(--space);
+}
+
+.field-label {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.field-control {
+  padding: 10px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  font: inherit;
+  color: var(--color-text);
+  background: var(--color-bg);
+}
+
+.field-control:focus {
+  outline: 2px solid var(--color-primary-light);
+  border-color: var(--color-primary);
+}
+
+.field-control.invalid {
+  border-color: #c62828;
+}
+
+.field-error {
+  margin: 0;
+  font-size: 13px;
+  color: #c62828;
+}
+
+/* Loading / ErrorState / EmptyState */
+.state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: calc(var(--space) * 3) var(--space);
+  text-align: center;
+  color: var(--color-text-muted);
+  border: 1px dashed var(--color-border);
+  border-radius: var(--radius);
+}
+
+.state p {
+  margin: 0;
+}
+
+.state-error {
+  color: #c62828;
+}
+
+.spinner {
+  width: 28px;
+  height: 28px;
+  border: 3px solid var(--color-border);
+  border-top-color: var(--color-primary);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* StarRating */
+.stars {
+  color: var(--color-primary);
+  letter-spacing: 2px;
+}
+
+.stars-empty {
+  color: var(--color-border);
+}
+
+/* 태그 */
+.card-tags {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.tag {
+  padding: 2px 8px;
+  font-size: 13px;
+  color: var(--color-text-muted);
+  background: var(--color-surface);
+  border-radius: 999px;
+}
+
+/* RestaurantList / RestaurantCard */
+.card-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: var(--space);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.card {
+  display: block;
+  height: 100%;
+  padding: var(--space);
+  color: var(--color-text);
+  text-decoration: none;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+}
+
+.card:hover {
+  color: var(--color-text);
+  border-color: var(--color-primary);
+}
+
+.card-title {
+  margin-bottom: 4px;
+}
+
+.card-menu {
+  font-size: 14px;
+  color: var(--color-text-muted);
+  margin-bottom: 4px;
+}
+
+.card-review {
+  margin: 8px 0 0;
+  font-size: 15px;
+}
+
+/* 상세 */
+.detail h1 {
+  margin-bottom: 4px;
+}
+
+.detail-info {
+  display: grid;
+  grid-template-columns: 90px 1fr;
+  gap: 8px var(--space);
+  margin: calc(var(--space) * 1.5) 0;
+}
+
+.detail-info dt {
+  font-weight: 600;
+  color: var(--color-text-muted);
+}
+
+.detail-info dd {
+  margin: 0;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
 }
