@@ -1,14 +1,15 @@
 import RestaurantList from '../components/RestaurantList.jsx'
 import Button from '../components/Button.jsx'
-import { mockRestaurants } from '../lib/mockRestaurants.js'
+import Loading from '../components/Loading.jsx'
+import ErrorState from '../components/ErrorState.jsx'
+import { useRestaurants } from '../hooks/useRestaurants.js'
 
 const RECENT_COUNT = 3
 
 function HomePage() {
-  // TODO(Step 4): 가짜 데이터 대신 Supabase에서 최근 맛집을 가져온다
-  const recent = [...mockRestaurants]
-    .sort((a, b) => b.created_at.localeCompare(a.created_at))
-    .slice(0, RECENT_COUNT)
+  // 목록은 최신순으로 오므로 앞에서 3개만 자르면 "최근 등록된 맛집"이 된다
+  const { restaurants, loading, error, refetch } = useRestaurants()
+  const recent = restaurants.slice(0, RECENT_COUNT)
 
   return (
     <section>
@@ -23,7 +24,18 @@ function HomePage() {
           전체 보기
         </Button>
       </div>
-      <RestaurantList restaurants={recent} />
+
+      {loading ? (
+        <Loading />
+      ) : error ? (
+        <ErrorState message={error} onRetry={refetch} />
+      ) : (
+        <RestaurantList
+          restaurants={recent}
+          emptyMessage="아직 등록된 맛집이 없습니다."
+          emptyAction={<Button to="/restaurants/new">첫 맛집 등록하기</Button>}
+        />
+      )}
     </section>
   )
 }
