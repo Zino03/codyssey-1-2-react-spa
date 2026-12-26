@@ -1,4 +1,4 @@
-// Input과 같은 구조로, 여러 줄 입력이 필요한 한줄평 등에 쓴다.
+// Input과 같은 구조로, 여러 줄 입력이 필요한 후기 등에 쓴다.
 function Textarea({ id, label, error, rows = 4, ...rest }) {
   const errorId = `${id}-error`
 

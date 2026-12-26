@@ -325,6 +325,11 @@ p {
 .card-review {
   margin: 8px 0 0;
   font-size: 15px;
+  /* 카드에서는 3줄까지만 보여 주고 나머지는 … 처리 (전체는 상세에서) */
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 
 /* 상세 */
@@ -348,8 +353,102 @@ p {
   margin: 0;
 }
 
+/* 입력할 때 넣은 줄바꿈을 그대로 보여 준다 (연속 공백은 하나로 합친다) */
+.multiline {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
 .actions {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
+}
+
+/* RestaurantForm */
+.form {
+  max-width: 640px;
+}
+
+.form-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  column-gap: var(--space);
+}
+
+.form-error {
+  padding: 10px 12px;
+  font-size: 14px;
+  color: #c62828;
+  background: #fdf0f0;
+  border-radius: var(--radius);
+}
+
+/* 화면에는 숨기고 화면 낭독기에는 읽히게 한다 */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* RatingInput */
+.rating-field {
+  border: 0;
+  padding: 0;
+  min-width: 0;
+}
+
+.rating-field legend {
+  padding: 0;
+  margin-bottom: 6px;
+}
+
+.rating-options {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  min-height: 44px;
+}
+
+.rating-star {
+  position: relative;
+  font-size: 28px;
+  line-height: 1;
+  color: var(--color-border);
+  cursor: pointer;
+}
+
+.rating-star.filled {
+  color: var(--color-primary);
+}
+
+/* 마우스를 올리면 그 별까지 미리 채워 보여 준다 */
+.rating-options:has(.rating-star:hover) .rating-star {
+  color: var(--color-primary);
+}
+
+.rating-options .rating-star:hover ~ .rating-star {
+  color: var(--color-border);
+}
+
+.rating-star:has(input:focus-visible) {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.rating-text {
+  margin-left: 8px;
+  font-size: 14px;
+  color: var(--color-text-muted);
+}
+
+.rating-field[aria-invalid='true'] .rating-star:not(.filled) {
+  color: #f0c4c4;
 }

@@ -39,8 +39,8 @@ function RestaurantDetailPage() {
       <dl className="detail-info">
         <dt>대표 메뉴</dt>
         <dd>{menu}</dd>
-        <dt>한줄평</dt>
-        <dd>{review}</dd>
+        <dt>후기</dt>
+        <dd className="multiline">{review}</dd>
       </dl>
 
       <div className="actions">
