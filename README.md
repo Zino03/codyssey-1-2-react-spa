@@ -4,6 +4,7 @@
 **라우팅 → 컴포넌트 → 상태 → 이벤트 → 렌더링**이 어떻게 이어지는지 이해하고 설명하는 것을 목표로 만들었습니다.
 
 - 배포 URL: https://codyssey-1-2-react-spa.vercel.app
+- 배포 사이트 CRUD 실행 증거: [캡처 13장 + Supabase 요청 로그](#배포-사이트-실행-증거)
 - 진행 상황: [ROADMAP.md](ROADMAP.md)
 
 ## 주요 기능
@@ -17,7 +18,7 @@
 
 ## 목차
 
-1. [실행 방법](#실행-방법) · [환경변수](#환경변수) · [데이터베이스](#데이터베이스) · [배포](#배포) · [기술 스택과 선택 이유](#기술-스택과-선택-이유)
+1. [실행 방법](#실행-방법) · [환경변수](#환경변수) · [데이터베이스](#데이터베이스) · [배포](#배포) · [실행 증거](#배포-사이트-실행-증거) · [기술 스택과 선택 이유](#기술-스택과-선택-이유)
 2. [라우트](#라우트) · [폴더 구조](#폴더-구조)
 3. [컴포넌트 설계](#컴포넌트-설계) · [props와 state](#props와-state)
 4. [데이터 조회](#데이터-조회) · [등록 / 수정 폼](#등록--수정-폼) · [삭제 / 필터 / 알림](#삭제--필터--알림)
@@ -35,6 +36,7 @@
 | 로딩/에러/빈 상태 공통 컴포넌트 | Loading, ErrorState, EmptyState | [로딩 / 에러 / 빈 상태 / 성공](#로딩--에러--빈-상태--성공) |
 | 상태 → 렌더링 지점 3곳 이상 | 7곳 | [상태가 화면을 바꾸는 지점](#상태가-화면을-바꾸는-지점) |
 | `.env` 미포함 | `.gitignore` 등록 | [환경변수](#환경변수) |
+| 배포 URL에서 CRUD 동작 | 조회·등록·수정·삭제 캡처 + 요청 로그 | [실행 증거](#배포-사이트-실행-증거) |
 | 배포 | Vercel + 환경변수 등록 + SPA rewrite | [배포](#배포) |
 
 ## 실행 방법
@@ -105,6 +107,41 @@ Vercel에 배포합니다.
 - **환경변수는 빌드할 때 코드에 들어갑니다.** `VITE_` 값은 실행 중에 읽는 값이 아니라 `npm run build` 시점에 JS 파일에 그대로 들어갑니다. 그래서 환경변수를 등록하거나 바꾼 뒤에는 **다시 배포(Redeploy)** 해야 반영됩니다. 값이 빠진 채로 빌드하면 앱이 시작하자마자 "Supabase 환경변수가 없습니다" 에러를 냅니다.
 - **[vercel.json](vercel.json)의 rewrite가 필요합니다.** SPA는 실제 파일이 `index.html` 하나뿐이고, `/restaurants/1` 같은 주소는 브라우저 안에서 React Router가 처리합니다. 메뉴를 눌러 이동할 때는 문제가 없지만, 그 주소에서 **새로고침**하거나 링크로 바로 들어오면 브라우저가 서버에 `/restaurants/1` 파일을 요청합니다. 서버에는 그런 파일이 없어서 404가 납니다. 그래서 모든 경로를 `index.html`로 보내도록 설정했습니다. `index.html`이 로드되면 React Router가 주소를 읽어 맞는 페이지를 그립니다. JS·CSS·아이콘처럼 실제로 있는 파일은 rewrite보다 먼저 그대로 응답됩니다.
 - **Supabase 무료 프로젝트는 한동안 쓰지 않으면 일시 정지될 수 있습니다.** 정지되면 배포된 사이트에서 목록을 불러오지 못하므로, Supabase 대시보드에서 프로젝트를 다시 활성화해야 합니다.
+
+## 배포 사이트 실행 증거
+
+배포 URL에서 조회 → 등록 → 수정 → 삭제를 실제로 실행하며 단계마다 화면을 캡처했습니다(2026-12-26). 테스트용 맛집 하나를 등록·수정한 뒤 마지막에 삭제해서, 실행 전후 데이터는 같습니다.
+
+- 캡처: [docs/evidence/](docs/evidence/)
+- 로그: [docs/evidence/crud-log.md](docs/evidence/crud-log.md). 각 단계에서 브라우저가 Supabase로 보낸 실제 요청과 응답 코드가 담겨 있습니다.
+
+### CRUD 핵심 화면
+
+| 등록 성공 (Create) | 수정 성공 (Update) |
+|---|---|
+| ![등록 성공](docs/evidence/05-create-done.png) | ![수정 성공](docs/evidence/07-update-done.png) |
+| 저장 후 새 맛집 상세로 이동, 알림 표시, 후기 줄바꿈 유지 | 대표 메뉴와 별점(4→5)이 바뀐 상세, 알림 표시 |
+| **삭제 확인 (Delete)** | **삭제 성공 (Delete)** |
+| ![삭제 확인](docs/evidence/10-delete-confirm.png) | ![삭제 성공](docs/evidence/11-delete-done.png) |
+| 확인 창 표시 | 목록으로 이동, 테스트 맛집이 목록에서 사라지고 알림 표시 |
+
+### 전체 단계
+
+| # | 단계 | 확인한 내용 | Supabase 요청 | 캡처 |
+|---|---|---|---|---|
+| 1 | 조회 | 목록 6곳 표시 | `GET` → 200 | [01](docs/evidence/01-read-list.png) |
+| 2 | 조회 | 카드 클릭 → 상세 | `GET ?id=eq.7` → 200 | [02](docs/evidence/02-read-detail.png) |
+| 3 | 등록 | 빈 폼 제출 → 필드별 에러 6개, 요청 안 보냄 | 없음 | [03](docs/evidence/03-create-validation.png) |
+| 4 | 등록 | 폼 입력 (별점 4 선택) | 없음 | [04](docs/evidence/04-create-filled.png) |
+| 5 | 등록 | 저장 → 상세 이동 + 알림 | `POST` → **201** | [05](docs/evidence/05-create-done.png) |
+| 6 | 수정 | 수정 폼에 기존 값 채워짐 | `GET` → 200 | [06](docs/evidence/06-update-form.png) |
+| 7 | 수정 | 저장 → 바뀐 값 표시 + 알림 | `PATCH` → **200** | [07](docs/evidence/07-update-done.png) |
+| 8 | 라우팅 | 상세 주소에서 새로고침 → 404 없음 | `GET` → 200 | [08](docs/evidence/08-refresh-detail.png) |
+| 9 | 필터 | `?district=유성구` → 7곳 중 2곳 | `GET` → 200 | [09](docs/evidence/09-filter.png) |
+| 10 | 삭제 | 삭제 버튼 → 확인 창 | 없음 | [10](docs/evidence/10-delete-confirm.png) |
+| 11 | 삭제 | 확인 → 목록 이동 + 알림, 목록에서 사라짐 | `DELETE` → **204** | [11](docs/evidence/11-delete-done.png) |
+| 12 | 삭제 | 삭제된 주소로 접근 → "찾을 수 없음" | `GET` → 200 (빈 결과) | [12](docs/evidence/12-deleted-detail.png) |
+| 13 | 라우팅 | 없는 주소 → Not Found | 없음 | [13](docs/evidence/13-not-found.png) |
 
 ## 기술 스택과 선택 이유
 
