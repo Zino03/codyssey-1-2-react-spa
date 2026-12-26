@@ -20,7 +20,7 @@
 - [x] Step 1. 라우팅 + 공통 레이아웃
 - [x] Step 2. 재사용 컴포넌트
 - [x] Step 3. Supabase 테이블 생성 + 연결
-- [ ] Step 4. 목록/상세 조회 + 커스텀 훅
+- [x] Step 4. 목록/상세 조회 + 커스텀 훅
 - [ ] Step 5. 등록/수정 폼
 - [ ] Step 6. 삭제 + 필터 + 알림
 - [ ] Step 7. README (설계 근거 포함)
@@ -61,7 +61,7 @@ src/
 | category | text, not null | 한식 / 중식 / 일식 / 양식 / 분식 / 카페·디저트 / 기타 |
 | menu | text, not null | 대표 메뉴 |
 | rating | smallint, not null, 1~5 | 별점 (숫자 범위 검증 대상) |
-| review | text, not null | 한줄평 |
+| review | text, not null | 후기 |
 | created_at | timestamptz, 기본값 now() | 등록일 |
 
 ## 단계별 할 일

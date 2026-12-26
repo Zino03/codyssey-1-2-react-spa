@@ -30,3 +30,27 @@ export async function fetchRestaurant(id) {
   if (error) throw new Error(error.message)
   return data
 }
+
+// 등록 후 새로 생긴 행(id 포함)을 돌려준다 → 상세 페이지로 이동할 때 id가 필요하다
+export async function createRestaurant(payload) {
+  const { data, error } = await supabase
+    .from('restaurants')
+    .insert(payload)
+    .select()
+    .single()
+
+  if (error) throw new Error(error.message)
+  return data
+}
+
+export async function updateRestaurant(id, payload) {
+  const { data, error } = await supabase
+    .from('restaurants')
+    .update(payload)
+    .eq('id', id)
+    .select()
+    .single()
+
+  if (error) throw new Error(error.message)
+  return data
+}
