@@ -6,6 +6,36 @@
 - 배포 URL: _(배포 후 추가 예정)_
 - 진행 상황: [ROADMAP.md](ROADMAP.md)
 
+## 주요 기능
+
+- 맛집 목록 조회, 지역·음식 종류 필터 (필터는 주소에 저장되어 새로고침해도 유지)
+- 맛집 상세 조회 (후기의 줄바꿈 그대로 표시)
+- 맛집 등록·수정 (필수값·범위 검증, 별을 눌러 별점 선택)
+- 맛집 삭제 (확인 창)
+- 등록·수정·삭제 성공 알림
+- 모든 데이터는 Supabase에 저장 (새로고침해도 유지)
+
+## 목차
+
+1. [실행 방법](#실행-방법) · [환경변수](#환경변수) · [데이터베이스](#데이터베이스) · [기술 스택과 선택 이유](#기술-스택과-선택-이유)
+2. [라우트](#라우트) · [폴더 구조](#폴더-구조)
+3. [컴포넌트 설계](#컴포넌트-설계) · [props와 state](#props와-state)
+4. [데이터 조회](#데이터-조회) · [등록 / 수정 폼](#등록--수정-폼) · [삭제 / 필터 / 알림](#삭제--필터--알림)
+5. [전체 흐름 예시: 맛집 등록](#전체-흐름-예시-맛집-등록)
+
+### 미션 요구사항과 대응 위치
+
+| 요구사항 | 구현 | 설명 |
+|---|---|---|
+| 라우트 5개 이상, 목록/상세, Not Found, 네비게이션 | 라우트 7개, `/restaurants/:id`, `path="*"`, `NavLink` | [라우트](#라우트) |
+| prop을 받는 재사용 컴포넌트 8개 이상 | 13개 (+ Layout) | [컴포넌트 설계](#컴포넌트-설계) |
+| 페이지/UI 분리, 커스텀 훅 | `pages/` ↔ `components/`, 훅 3개 | [폴더 구조](#폴더-구조), [데이터 조회](#데이터-조회) |
+| 원격 데이터 CRUD | Supabase 조회·등록·수정·삭제 | [데이터베이스](#데이터베이스) |
+| 폼 검증, 에러 위치, 제출 중, 실패 표시 | RestaurantForm | [등록 / 수정 폼](#등록--수정-폼) |
+| 로딩/에러/빈 상태 공통 컴포넌트 | Loading, ErrorState, EmptyState | [로딩 / 에러 / 빈 상태 / 성공](#로딩--에러--빈-상태--성공) |
+| 상태 → 렌더링 지점 3곳 이상 | 7곳 | [상태가 화면을 바꾸는 지점](#상태가-화면을-바꾸는-지점) |
+| `.env` 미포함 | `.gitignore` 등록 | [환경변수](#환경변수) |
+
 ## 실행 방법
 
 ```bash
@@ -104,11 +134,12 @@ npm run dev            # 개발 서버 실행 (http://localhost:5173)
 ```
 src/
 ├─ pages/        라우트 단위 화면. 훅을 호출하고 컴포넌트를 조립한다
-├─ components/   재사용 UI와 공통 레이아웃(Layout)
-├─ hooks/        데이터 요청 + 로딩/에러 상태를 묶은 커스텀 훅
-├─ lib/          Supabase 클라이언트, API 함수, 검증 함수
+├─ components/   재사용 UI와 공통 레이아웃(Layout). Supabase를 직접 부르지 않는다
+├─ hooks/        useRestaurants, useRestaurant (데이터 + 로딩/에러), useToast
+├─ contexts/     ToastProvider (알림 전역 상태)
+├─ lib/          Supabase 클라이언트, API 함수, 검증 함수, 선택지 상수
 ├─ App.jsx       라우트 정의
-├─ main.jsx      앱 진입점 (BrowserRouter 적용)
+├─ main.jsx      앱 진입점 (BrowserRouter, ToastProvider 적용)
 └─ index.css     CSS 변수와 전역 스타일
 supabase/
 └─ schema.sql    테이블, 권한(RLS), 시작 데이터 생성 SQL
@@ -116,6 +147,77 @@ supabase/
 
 - `main.jsx`는 앱을 화면에 붙이는 일만 하고, `App.jsx`는 어떤 주소에 어떤 페이지를 보여 줄지만 정의합니다. 파일 하나만 보고도 라우트 전체를 파악할 수 있게 역할을 나눴습니다.
 - `pages/`(주소와 1:1로 연결되는 화면)와 `components/`(여러 화면에서 다시 쓰는 UI)를 분리했습니다. 페이지는 데이터를 가져와 조립하고, 컴포넌트는 받은 props대로 그리기만 하도록 책임을 나누기 위해서입니다.
+
+## 컴포넌트 설계
+
+### 나눈 기준
+
+1. **주소 하나 = 페이지 하나.** 라우트와 1:1로 연결되는 화면은 `pages/`에 둡니다. 페이지는 "어떤 데이터를 가져와서, 어떤 컴포넌트를 어떤 순서로 놓을지"를 정합니다.
+2. **두 곳 이상에서 쓰이거나, 쓰일 모양이면 컴포넌트로 뺍니다.** 버튼과 입력칸은 거의 모든 페이지에 나오고, 로딩·에러·빈 상태는 데이터를 쓰는 모든 페이지에 나옵니다. 한 곳에서 고치면 전체가 같이 바뀌게 하기 위해서입니다.
+3. **한 번만 쓰여도 역할이 뚜렷하면 뺍니다.** `ConfirmDialog`와 `RatingInput`은 현재 한 곳에서만 쓰지만, 페이지 안에 두면 페이지 코드가 "삭제 흐름"이나 "별점 표시" 세부 구현으로 길어집니다. 컴포넌트로 빼면 페이지에서는 `<ConfirmDialog open={...} />` 한 줄로 읽힙니다.
+4. **컴포넌트는 데이터를 직접 가져오지 않습니다.** `components/` 안에는 Supabase 호출이 없습니다. 필요한 값은 props로 받고, 사용자 동작은 `onClick`, `onSubmit` 같은 콜백 props로 부모에게 알립니다. 그래서 같은 컴포넌트를 등록·수정처럼 다른 상황에서도 쓸 수 있습니다.
+
+### 재사용 컴포넌트 (13개)
+
+| 컴포넌트 | 주요 props | props에 따라 달라지는 점 | 쓰는 곳 |
+|---|---|---|---|
+| Button | `variant`, `to`, `disabled` | 색(primary/secondary/danger). `to`가 있으면 `Link`, 없으면 `<button>` | 거의 모든 페이지 |
+| Input | `label`, `error`, `value`, `onChange` | `error`가 있으면 빨간 테두리와 메시지 | 폼 |
+| Textarea | `label`, `error`, `rows` | Input과 같음 | 폼 |
+| Select | `label`, `options`, `placeholder` | 선택지 목록, 첫 항목 문구("전체"/"선택하세요") | 폼, 목록 필터 |
+| RatingInput | `value`, `onChange`, `error` | 선택한 별까지 채워짐 | 폼 |
+| Loading | `message` | 표시 문구 | 홈, 목록, 상세, 수정 |
+| ErrorState | `message`, `onRetry` | `onRetry`가 있을 때만 "다시 시도" 버튼 | 홈, 목록, 상세, 수정 |
+| EmptyState | `message`, `children` | 안내 문구와 다음 행동 버튼 | 목록, 상세, 수정 |
+| StarRating | `value` | 채워진 별 개수 | 카드, 상세 |
+| RestaurantCard | `restaurant` | 맛집 정보, 상세 링크 | RestaurantList |
+| RestaurantList | `restaurants`, `emptyMessage`, `emptyAction` | 배열이 비면 EmptyState로 대체 | 홈, 목록 |
+| RestaurantForm | `initialValues`, `onSubmit`, `submitLabel`, `cancelTo` | 빈 폼(등록) / 기존 값(수정), 저장 방법 | 등록, 수정 |
+| ConfirmDialog | `open`, `title`, `message`, `busy`, `error` | 열림/닫힘, 처리 중 버튼 잠금, 실패 메시지 | 상세 |
+
+`Layout`은 props 없이 모든 페이지를 감싸는 틀이라 위 표에서는 뺐습니다.
+
+## props와 state
+
+### 차이
+
+| | props | state |
+|---|---|---|
+| 누가 정하나 | 부모 컴포넌트 | 컴포넌트 자신 |
+| 바꿀 수 있나 | 받은 쪽에서는 읽기만 가능 | `setState`로 바꿀 수 있음 |
+| 바뀌면 | 부모가 새 값을 주면 다시 렌더링 | 다시 렌더링 |
+| 비유 | 함수의 매개변수 | 컴포넌트의 기억 |
+
+예를 들어 `RestaurantList`는 `restaurants`를 props로 받아서 그리기만 합니다. 그 배열을 언제 가져오고 언제 다시 가져올지는 `useRestaurants` 훅이 state로 관리합니다. 데이터의 주인은 한 곳(state)이고, 화면을 그리는 쪽은 그 값을 받아 쓰기만 합니다(props).
+
+### 상태를 둔 위치와 이유
+
+**원칙: 그 값을 쓰는 컴포넌트들 중 가장 가까운 공통 부모에 둔다.** 너무 위에 두면 상관없는 컴포넌트까지 다시 렌더링되고 props를 여러 단계로 넘겨야 합니다. 너무 아래에 두면 형제 컴포넌트와 값을 나눌 수 없습니다.
+
+| 상태 | 위치 | 이유 |
+|---|---|---|
+| `restaurants`, `loading`, `error` | `useRestaurants` 훅 (홈·목록 페이지) | 해당 페이지에서만 쓰입니다. 같은 로직을 두 페이지가 반복하지 않도록 훅으로 묶었습니다 |
+| `restaurant`, `loading`, `error` | `useRestaurant` 훅 (상세·수정 페이지) | 위와 같음 |
+| `values`, `errors`, `submitting`, `submitError` | RestaurantForm | 폼 바깥에서는 입력 중인 값을 알 필요가 없습니다. 페이지는 "검증이 끝난 값"만 `onSubmit`으로 받습니다 |
+| `confirmOpen`, `deleting`, `deleteError` | 상세 페이지 | 삭제 버튼(페이지)이 확인 창(ConfirmDialog)을 열어야 하므로 둘의 공통 부모인 페이지에 둡니다. ConfirmDialog는 `open` prop만 보고 그립니다 |
+| 필터 값 (`district`, `category`) | 주소의 쿼리 문자열 | 새로고침·뒤로 가기·링크 공유 후에도 유지되어야 해서 `useState` 대신 URL에 둡니다 |
+| 현재 맛집 id | 주소 (`/restaurants/:id`) | 주소가 곧 "어떤 맛집을 보고 있는지"입니다. `useParams()`로 읽습니다 |
+| `toasts` (알림 목록) | ToastProvider (앱 최상단) + Context | 알림을 띄운 페이지가 사라진 뒤에도 보여야 해서 모든 페이지보다 위에 둡니다 |
+
+- **state로 만들지 않은 값도 있습니다.** 필터 결과(`filtered`), 최근 맛집 3개(`recent`), 결과 개수는 이미 있는 state로 계산할 수 있어서, 렌더링할 때마다 계산합니다. 계산할 수 있는 값을 state로 따로 두면 원본과 어긋날 수 있습니다.
+- **홈과 목록은 같은 훅을 각자 호출합니다.** 그래서 페이지를 이동할 때마다 새로 요청합니다. 목록을 앱 전체 state로 올려서 공유하면 요청은 줄지만, 등록·삭제 후에 그 state도 함께 갱신해야 해서 복잡해집니다. 데이터가 적어서 매번 최신 데이터를 가져오는 쪽을 택했습니다.
+
+### 상태가 화면을 바꾸는 지점
+
+| # | 상태 변화 | 화면 변화 | 위치 |
+|---|---|---|---|
+| 1 | `loading` → `error` / 데이터 | 스피너 → 에러+재시도 / 빈 상태 / 카드 목록 | 홈, 목록, 상세, 수정 |
+| 2 | 필터 값(URL) 변경 | 카드 목록, 개수, 초기화 버튼, 빈 상태 문구 | 목록 |
+| 3 | `values` 변경 | 입력칸 값, 선택된 별 개수 | 폼 |
+| 4 | `errors` 변경 | 입력칸 아래 에러 메시지, 빨간 테두리 | 폼 |
+| 5 | `submitting` / `submitError` 변경 | 버튼 "저장 중..." + 비활성화 / 실패 메시지 | 폼 |
+| 6 | `confirmOpen` / `deleting` / `deleteError` 변경 | 확인 창 열림·닫힘, "처리 중...", 실패 메시지 | 상세 |
+| 7 | `toasts` 변경 | 알림 표시, 3초 뒤 사라짐 | 앱 전체 |
 
 ## 데이터 조회
 
@@ -250,10 +352,49 @@ useEffect(() => {
 - **[useToast](src/hooks/useToast.js) 훅으로 감쌌습니다.** 쓰는 쪽에서 Context 객체를 알 필요가 없고, Provider 바깥에서 실수로 호출하면 원인을 알려 주는 에러를 냅니다.
 - 알림 영역에 `aria-live="polite"`를 지정해서, 화면 낭독기가 새 알림을 자동으로 읽어 줍니다.
 
-## 작성 예정
+## 전체 흐름 예시: 맛집 등록
 
-아래 항목은 해당 기능을 구현하면서 채웁니다.
+메뉴에서 "맛집 등록"을 눌러 저장하고 상세 화면을 보기까지의 과정입니다.
 
-- 컴포넌트를 나눈 기준
-- props와 state의 차이, 각 상태를 그 위치에 둔 이유
-- 기능 하나의 전체 흐름 (라우팅 → 컴포넌트 → 상태 → 이벤트 → 렌더링)
+### 1. 라우팅
+
+- 헤더의 `<NavLink to="/restaurants/new">`를 누르면 페이지를 새로 불러오지 않고 주소만 `/restaurants/new`로 바뀝니다.
+- `App.jsx`의 `<Routes>`가 바뀐 주소를 보고 `restaurants/new` 라우트를 고릅니다. 이 라우트는 `:id`보다 우선합니다.
+- `Layout`은 그대로 남고, `<Outlet />` 자리에 `RestaurantCreatePage`가 그려집니다. 헤더의 "맛집 등록" 메뉴에는 `active` 클래스가 붙습니다.
+
+### 2. 컴포넌트
+
+- `RestaurantCreatePage`는 `<RestaurantForm submitLabel="등록" onSubmit={handleCreate} cancelTo="/restaurants" />`를 그립니다. 저장 방법(`handleCreate`)은 페이지가 정해서 props로 넘깁니다.
+- `RestaurantForm`은 `Input`, `Select`, `RatingInput`, `Textarea`, `Button`을 조립합니다. 각 입력칸에는 `label`, `value`, `error`, `onChange`를 props로 넘깁니다.
+
+### 3. 상태
+
+- `RestaurantForm`이 처음 그려질 때 `values`는 빈 값, `errors`는 `{}`, `submitting`은 `false`입니다.
+- 모든 입력칸의 값은 `values`에서 나옵니다(controlled input).
+
+### 4. 이벤트
+
+| 사용자 동작 | 이벤트 | 처리 | 바뀌는 상태 |
+|---|---|---|---|
+| 가게 이름 입력 | `onChange` | `handleChange` | `values.name` |
+| 별 4번째 클릭 | 라디오 `onChange` | 같은 `handleChange` | `values.rating = "4"` |
+| 빈칸이 있는 채로 "등록" | `onSubmit` | `preventDefault()` → `validateRestaurant` 실패 | `errors` |
+| 모두 채우고 "등록" | `onSubmit` | 검증 통과 → `onSubmit(payload)` 호출 | `submitting = true` |
+| (이어서) | | 페이지의 `handleCreate` → `createRestaurant`(Supabase insert) → `showToast` → `navigate('/restaurants/7')` | 알림 목록, 주소 |
+| 저장 실패 시 | | `catch` | `submitError`, `submitting = false` |
+
+### 5. 렌더링
+
+- **입력할 때:** `values`가 바뀔 때마다 폼이 다시 그려지고, 입력칸과 별이 새 값을 보여 줍니다.
+- **검증 실패:** `errors`가 바뀌어 해당 칸 아래에 메시지가 나타나고, 첫 번째로 틀린 칸으로 커서가 이동합니다.
+- **제출 중:** `submitting`이 `true`가 되어 버튼이 "저장 중..."으로 바뀌고 비활성화됩니다.
+- **저장 성공:**
+  1. `showToast`가 `ToastProvider`의 `toasts`를 바꿔서 오른쪽 아래에 "'○○'을(를) 등록했습니다." 알림이 그려집니다.
+  2. `navigate`로 주소가 `/restaurants/7`로 바뀌면 라우팅이 다시 일어나서(1번 과정) `RestaurantDetailPage`가 그려집니다.
+  3. 상세 페이지가 처음 그려지면 `useRestaurant('7')`의 `useEffect`가 실행되어, `<Loading />`을 먼저 보여 주고 응답이 오면 상세 정보를 그립니다.
+  4. 3초 뒤 `toasts`에서 알림이 빠지면서 알림이 사라집니다.
+- **저장 실패:** `submitError`가 그려지고, `values`는 그대로라 입력한 내용이 남아 있습니다.
+
+### 짧은 예시: 필터
+
+`<Select name="district">`에서 "중구" 선택 → `onChange` → `handleFilterChange` → `setSearchParams`가 주소를 `?district=중구`로 변경 → `RestaurantListPage`가 다시 렌더링 → 주소에서 `district`를 읽어 `filtered`를 다시 계산 → 중구 맛집 카드만 그려지고 "5곳 중 1곳" 같은 개수가 표시되며 "필터 초기화" 버튼이 나타납니다.
