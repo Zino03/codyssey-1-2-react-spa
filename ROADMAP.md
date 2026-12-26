@@ -22,8 +22,8 @@
 - [x] Step 3. Supabase 테이블 생성 + 연결
 - [x] Step 4. 목록/상세 조회 + 커스텀 훅
 - [x] Step 5. 등록/수정 폼
-- [ ] Step 6. 삭제 + 필터 + 알림
-- [ ] Step 7. README (설계 근거 포함)
+- [x] Step 6. 삭제 + 필터 + 알림
+- [x] Step 7. README (설계 근거 포함)
 - [ ] Step 8. 배포 + 최종 점검
 - [ ] Step 9. 보너스 (선택)
 
