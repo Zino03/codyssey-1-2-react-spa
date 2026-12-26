@@ -1,15 +1,19 @@
 import { useParams } from 'react-router'
 import Button from '../components/Button.jsx'
 import EmptyState from '../components/EmptyState.jsx'
+import ErrorState from '../components/ErrorState.jsx'
+import Loading from '../components/Loading.jsx'
 import StarRating from '../components/StarRating.jsx'
-import { mockRestaurants } from '../lib/mockRestaurants.js'
+import { useRestaurant } from '../hooks/useRestaurant.js'
 
 function RestaurantDetailPage() {
-  // /restaurants/:id 의 :id 자리에 들어온 값을 읽는다 (항상 문자열이라 숫자로 바꿔서 비교)
+  // /restaurants/:id 의 :id 자리에 들어온 값 (문자열)
   const { id } = useParams()
+  const { restaurant, loading, error, refetch } = useRestaurant(id)
 
-  // TODO(Step 4): useRestaurant(id)로 교체
-  const restaurant = mockRestaurants.find((item) => item.id === Number(id))
+  if (loading) return <Loading message="맛집 정보를 불러오는 중..." />
+
+  if (error) return <ErrorState message={error} onRetry={refetch} />
 
   if (!restaurant) {
     return (
