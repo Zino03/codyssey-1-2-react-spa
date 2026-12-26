@@ -18,7 +18,7 @@
 
 - [x] Step 0. 프로젝트 생성, 패키지 설치, 폴더 분리, `.env` 커밋 방지
 - [x] Step 1. 라우팅 + 공통 레이아웃
-- [ ] Step 2. 재사용 컴포넌트
+- [x] Step 2. 재사용 컴포넌트
 - [ ] Step 3. Supabase 테이블 생성 + 연결
 - [ ] Step 4. 목록/상세 조회 + 커스텀 훅
 - [ ] Step 5. 등록/수정 폼
@@ -72,7 +72,8 @@ src/
 - **완료 기준:** 메뉴로 이동할 때 새로고침이 없고, 없는 주소는 Not Found가 뜬다
 
 ### Step 2. 재사용 컴포넌트 (8개 이상)
-- Button, Input, Textarea, Select, Loading, ErrorState, EmptyState, RestaurantCard, RestaurantList, RestaurantForm
+- Button, Input, Textarea, Select, Loading, ErrorState, EmptyState, StarRating, RestaurantCard, RestaurantList (10개)
+- RestaurantForm은 상태와 검증이 핵심이라 Step 5에서 만든다
 - 모두 prop에 따라 표시나 동작이 달라져야 한다
 - **완료 기준:** 가짜 데이터로 화면이 그려진다
 

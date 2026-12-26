@@ -1,18 +1,57 @@
-import { Link, useParams } from 'react-router'
+import { useParams } from 'react-router'
+import Button from '../components/Button.jsx'
+import EmptyState from '../components/EmptyState.jsx'
+import StarRating from '../components/StarRating.jsx'
+import { mockRestaurants } from '../lib/mockRestaurants.js'
 
 function RestaurantDetailPage() {
-  // /restaurants/:id 의 :id 자리에 들어온 값을 읽는다 (항상 문자열)
+  // /restaurants/:id 의 :id 자리에 들어온 값을 읽는다 (항상 문자열이라 숫자로 바꿔서 비교)
   const { id } = useParams()
 
+  // TODO(Step 4): useRestaurant(id)로 교체
+  const restaurant = mockRestaurants.find((item) => item.id === Number(id))
+
+  if (!restaurant) {
+    return (
+      <EmptyState message="해당 맛집을 찾을 수 없습니다.">
+        <Button variant="secondary" to="/restaurants">
+          목록으로
+        </Button>
+      </EmptyState>
+    )
+  }
+
+  const { name, district, category, menu, rating, review } = restaurant
+
   return (
-    <section>
-      <h1>맛집 상세</h1>
-      <p>맛집 번호: {id}</p>
-      {/* TODO(Step 4): useRestaurant(id)로 조회, Step 6: 삭제 */}
-      <p>
-        <Link to={`/restaurants/${id}/edit`}>수정하기</Link>
-      </p>
-    </section>
+    <article className="detail">
+      <div className="card-tags">
+        <span className="tag">{district}</span>
+        <span className="tag">{category}</span>
+      </div>
+      <h1>{name}</h1>
+      <StarRating value={rating} />
+
+      <dl className="detail-info">
+        <dt>대표 메뉴</dt>
+        <dd>{menu}</dd>
+        <dt>한줄평</dt>
+        <dd>{review}</dd>
+      </dl>
+
+      <div className="actions">
+        <Button variant="secondary" to="/restaurants">
+          목록으로
+        </Button>
+        <Button variant="secondary" to={`/restaurants/${id}/edit`}>
+          수정
+        </Button>
+        {/* TODO(Step 6): 삭제 확인 후 삭제 */}
+        <Button variant="danger" disabled>
+          삭제
+        </Button>
+      </div>
+    </article>
   )
 }
 
