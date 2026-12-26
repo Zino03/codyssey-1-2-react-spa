@@ -7,7 +7,7 @@
 
 | 항목 | 선택 | 이유 |
 |---|---|---|
-| 주제 | **학습 노트** (제안, 변경 가능) | 데이터 한 종류로 CRUD, 필터, 폼을 모두 다룰 수 있다 |
+| 주제 | **대전 맛집 리스트** | 데이터 한 종류로 CRUD, 필터, 폼을 모두 다룰 수 있고, 대전의 5개 구가 자연스러운 지역 필터가 된다 |
 | 빌드 | Vite + React 19, JavaScript | 미션 조건(React 18 이상) 충족, TypeScript는 선택 사항 |
 | 라우팅 | React Router | 미션 예시로 제시된 도구 |
 | 백엔드 | Supabase | 표 형태 데이터라 SQL 테이블과 잘 맞는다 |
@@ -17,7 +17,7 @@
 ## 진행 체크
 
 - [x] Step 0. 프로젝트 생성, 패키지 설치, 폴더 분리, `.env` 커밋 방지
-- [ ] Step 1. 라우팅 + 공통 레이아웃
+- [x] Step 1. 라우팅 + 공통 레이아웃
 - [ ] Step 2. 재사용 컴포넌트
 - [ ] Step 3. Supabase 테이블 생성 + 연결
 - [ ] Step 4. 목록/상세 조회 + 커스텀 훅
@@ -31,11 +31,11 @@
 
 | 경로 | 페이지 | 역할 |
 |---|---|---|
-| `/` | HomePage | 소개, 최근 노트 |
-| `/notes` | NoteListPage | 목록, 필터 |
-| `/notes/new` | NoteCreatePage | 등록 |
-| `/notes/:id` | NoteDetailPage | 상세, 삭제 |
-| `/notes/:id/edit` | NoteEditPage | 수정 |
+| `/` | HomePage | 소개, 최근 등록된 맛집 |
+| `/restaurants` | RestaurantListPage | 목록, 지역/음식 종류 필터 |
+| `/restaurants/new` | RestaurantCreatePage | 등록 |
+| `/restaurants/:id` | RestaurantDetailPage | 상세, 삭제 |
+| `/restaurants/:id/edit` | RestaurantEditPage | 수정 |
 | `/about` | AboutPage | 서비스 설명 |
 | `*` | NotFoundPage | 잘못된 주소 |
 
@@ -45,21 +45,24 @@
 src/
 ├─ pages/        라우트 단위 화면. 훅을 호출하고 컴포넌트를 조립한다
 ├─ components/   재사용 UI. props만 받고 Supabase를 직접 부르지 않는다
-├─ hooks/        useNotes, useNote (데이터 + 로딩 + 에러 상태)
-├─ lib/          supabase 클라이언트, notes API 함수, 검증 함수
+├─ hooks/        useRestaurants, useRestaurant (데이터 + 로딩 + 에러 상태)
+├─ lib/          supabase 클라이언트, restaurants API 함수, 검증 함수
 ├─ App.jsx       라우트 정의
 └─ main.jsx
 ```
 
-## 데이터 (notes 테이블)
+## 데이터 (restaurants 테이블)
 
 | 컬럼 | 타입 | 설명 |
 |---|---|---|
 | id | bigint, 자동 생성, PK | 상세 주소에 사용 |
-| title | text, not null | 제목 |
-| content | text, not null | 내용 |
-| category | text, not null | HTML / CSS / JavaScript / React / 기타 |
-| created_at | timestamptz, 기본값 now() | 작성일 |
+| name | text, not null | 가게 이름 |
+| district | text, not null | 동구 / 중구 / 서구 / 유성구 / 대덕구 |
+| category | text, not null | 한식 / 중식 / 일식 / 양식 / 분식 / 카페·디저트 / 기타 |
+| menu | text, not null | 대표 메뉴 |
+| rating | smallint, not null, 1~5 | 별점 (숫자 범위 검증 대상) |
+| review | text, not null | 한줄평 |
+| created_at | timestamptz, 기본값 now() | 등록일 |
 
 ## 단계별 할 일
 
@@ -69,30 +72,30 @@ src/
 - **완료 기준:** 메뉴로 이동할 때 새로고침이 없고, 없는 주소는 Not Found가 뜬다
 
 ### Step 2. 재사용 컴포넌트 (8개 이상)
-- Button, Input, Textarea, Select, Loading, ErrorState, EmptyState, NoteCard, NoteList, NoteForm
+- Button, Input, Textarea, Select, Loading, ErrorState, EmptyState, RestaurantCard, RestaurantList, RestaurantForm
 - 모두 prop에 따라 표시나 동작이 달라져야 한다
 - **완료 기준:** 가짜 데이터로 화면이 그려진다
 
 ### Step 3. Supabase 연결
-- 프로젝트 생성 → `notes` 테이블 생성 → `.env`에 URL과 publishable key 입력
+- 프로젝트 생성 → `restaurants` 테이블 생성 → `.env`에 URL과 publishable key 입력
 - RLS를 켜고 필요한 정책을 추가한다 (정책이 없으면 조회 결과가 빈 배열로 온다)
 - **주의:** 로그인이 없으면 사이트 방문자 누구나 쓰고 지울 수 있다. 개인정보를 넣지 않는다
 - **완료 기준:** 원격 데이터가 콘솔에 찍힌다
 
 ### Step 4. 조회 + 커스텀 훅 (상태 → 렌더링 #1)
-- `useNotes()`: `{ notes, loading, error, refetch }`
-- `useNote(id)`: `id`가 바뀌면 다시 요청하고, 이전 요청의 늦은 응답은 무시한다
+- `useRestaurants()`: `{ restaurants, loading, error, refetch }`
+- `useRestaurant(id)`: `id`가 바뀌면 다시 요청하고, 이전 요청의 늦은 응답은 무시한다
 - 로딩 / 에러(재시도) / 빈 상태를 공통 컴포넌트로 처리한다
 - **완료 기준:** 네 가지 상태를 모두 화면에서 확인했다
 
 ### Step 5. 등록/수정 폼 (상태 → 렌더링 #2)
-- `NoteForm` 하나를 등록과 수정에서 함께 쓴다 (controlled input)
-- 필수값 검증, 필드 아래 에러, 제출 중 버튼 비활성화, 요청 실패 메시지
+- `RestaurantForm` 하나를 등록과 수정에서 함께 쓴다 (controlled input)
+- 필수값 검증, 별점 범위(1~5) 검증, 필드 아래 에러, 제출 중 버튼 비활성화, 요청 실패 메시지
 - **완료 기준:** 저장하면 상세로 이동하고, 실패하면 입력값이 남아 있다
 
 ### Step 6. 삭제 + 필터 + 알림 (상태 → 렌더링 #3, #4)
 - 삭제 확인 → 삭제 → 목록으로 이동
-- 카테고리 필터 변경 → 목록 변경
+- 지역/음식 종류 필터 변경 → 목록 변경
 - 저장/삭제 성공 → 알림 표시
 
 ### Step 7. README
@@ -106,7 +109,7 @@ src/
 
 ### Step 8. 배포
 - Vercel에 환경변수 2개 등록 (누락 시 요구사항 미충족)
-- `vercel.json`에 모든 경로를 `index.html`로 보내는 rewrite 추가 (없으면 `/notes/1` 새로고침 시 404)
+- `vercel.json`에 모든 경로를 `index.html`로 보내는 rewrite 추가 (없으면 `/restaurants/1` 새로고침 시 404)
 - 배포 URL에서 조회, 등록, 수정, 삭제를 모두 확인
 - Supabase 무료 프로젝트는 한동안 쓰지 않으면 일시 정지될 수 있으니 평가 직전에 접속을 확인한다
 
