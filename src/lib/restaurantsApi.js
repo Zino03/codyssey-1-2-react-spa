@@ -54,3 +54,9 @@ export async function updateRestaurant(id, payload) {
   if (error) throw new Error(error.message)
   return data
 }
+
+export async function deleteRestaurant(id) {
+  const { error } = await supabase.from('restaurants').delete().eq('id', id)
+
+  if (error) throw new Error(error.message)
+}
